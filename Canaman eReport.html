@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canaman eReport — Report. Refer. Resolve.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+      colors: {
+        cream: '#FAF7F2',
+        pastelBlue: '#A7D8F0',
+        civicBlue: '#2F80A8',
+        civicDark: '#245F7C',
+        mint: '#BFE8D5',
+        mintDeep: '#6FC7A0',
+        peach: '#FFD8C2',
+        lavender: '#DCD7FF',
+        softYellow: '#FFE9A8',
+        softRed: '#FFC9C9',
+        slateDark: '#243447',
+        slateMuted: '#6B7280',
+        borderLight: '#E5E7EB',
+      },
+      borderRadius: { '4xl': '24px', '5xl': '32px' },
+      boxShadow: {
+        'soft': '0 8px 24px rgba(36, 52, 71, 0.06)',
+        'soft-lg': '0 16px 40px rgba(36, 52, 71, 0.08)',
+        'card': '0 4px 20px rgba(36,52,71,0.05)'
+      }
+    }
+  }
+}
+</script>
+<style>
+  *{font-family: Inter, system-ui, sans-serif}
+  .card-soft{ background:white; border:1px solid #E5E7EB; border-radius:20px; box-shadow:0 8px 24px rgba(36,52,71,0.06) }
+  .pill{ border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; letter-spacing:0.02em }
+  .scrollbar-hide::-webkit-scrollbar{display:none}
+  .scrollbar-hide{-ms-overflow-style:none; scrollbar-width:none}
+  input:focus, select:focus, textarea:focus{ outline:none; box-shadow:0 0 0 3px rgba(47,128,168,0.15); border-color:#2F80A8 }
+  .timeline-line{ width:2px; background:#E5E7EB; position:absolute; left:11px; top:28px; bottom:-12px }
+  .timeline-item:last-child .timeline-line{display:none}
+</style>
+</head>
+<body class="bg-cream text-slateDark antialiased selection:bg-pastelBlue/50">
+
+<!-- ========== PUBLIC LAYOUT ========== -->
+<div id="public-layout">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-cream/80 backdrop-blur-xl border-b border-borderLight/70">
+    <div class="max-w-[1180px] mx-auto px-5 lg:px-6 h-[72px] flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+        <div class="w-10 h-10 rounded-[12px] bg-civicBlue flex items-center justify-center shadow-sm">
+          <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
+            <path d="M20 3 L32 8.5 V20 C32 27.5 26.5 33.5 20 37 C13.5 33.5 8 27.5 8 20 V8.5 L20 3Z" fill="white" fill-opacity="0.95"/>
+            <path d="M13 16.5 C13 14 15 12 18 12 H22 C25 12 27 14 27 16.5 C27 19 25 21 22 21 H20 L17.5 23.5 L18.5 21 H18 C15 21 13 19 13 16.5Z" fill="#2F80A8"/>
+            <path d="M17.5 17.5 L19.5 19.5 L24 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-[16px] leading-none tracking-tight">Canaman eReport</div>
+          <div class="text-[10px] tracking-[0.12em] font-semibold text-slateMuted uppercase mt-[2px]">Report. Refer. Resolve.</div>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-7 text-[14px] font-medium">
+        <button onclick="navigate('home')" class="nav-link hover:text-civicBlue transition" data-nav="home">Home</button>
+        <button onclick="navigate('submit')" class="nav-link hover:text-civicBlue transition" data-nav="submit">Submit Report</button>
+        <button onclick="navigate('track')" class="nav-link hover:text-civicBlue transition" data-nav="track">Track Report</button>
+        <button onclick="navigate('howitworks')" class="nav-link hover:text-civicBlue transition">Help</button>
+        <div class="h-5 w-px bg-borderLight"></div>
+        <button onclick="openLogin()" class="font-semibold hover:text-civicBlue">Login</button>
+        <button onclick="navigate('submit')" class="h-[42px] px-5 rounded-[12px] bg-civicBlue text-white font-semibold text-[14px] shadow-sm hover:bg-civicDark transition flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i> Submit Report
+        </button>
+      </nav>
+
+      <div class="flex lg:hidden items-center gap-2">
+        <button onclick="navigate('submit')" class="h-9 px-3.5 rounded-xl bg-civicBlue text-white text-[13px] font-semibold">Submit</button>
+        <button id="mobile-menu-btn" class="w-9 h-9 rounded-xl bg-white border border-borderLight flex items-center justify-center">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-borderLight bg-white px-5 py-4 space-y-3">
+      <button onclick="navigate('home')" class="w-full text-left py-2.5 font-medium">Home</button>
+      <button onclick="navigate('submit')" class="w-full text-left py-2.5 font-medium">Submit Report</button>
+      <button onclick="navigate('track')" class="w-full text-left py-2.5 font-medium">Track Report</button>
+      <button onclick="openLogin()" class="w-full text-left py-2.5 font-medium">Login</button>
+      <button onclick="navigate('resident')" class="w-full text-left py-2.5 font-medium text-civicBlue">Resident Dashboard (demo)</button>
+      <button onclick="navigate('staff')" class="w-full text-left py-2.5 font-medium text-civicBlue">Staff Dashboard (demo)</button>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <main id="view-home" class="view">
+    <!-- Hero -->
+    <section class="max-w-[1180px] mx-auto px-5 lg:px-6 pt-10 lg:pt-16 pb-12 lg:pb-20">
+      <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lavender/70 border border-[#CFC8FF]/50 text-[12px] font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-civicBlue animate-pulse"></span>
+            OFFICIAL CIVIC PLATFORM • MUNICIPALITY OF CANAMAN
+          </div>
+          <h1 class="mt-6 text-[32px] lg:text-[46px] font-[800] leading-[1.05] tracking-[-0.02em]">
+            Report community incidents online and <span class="relative inline-block"><span class="relative z-10">track their progress.</span><span class="absolute bottom-1.5 left-0 right-0 h-3 bg-pastelBlue/60 -rotate-[1deg]"></span></span>
+          </h1>
+          <p class="mt-5 text-[16px] lg:text-[17px] leading-[1.6] text-slateMuted max-w-[560px]">
+            Canaman eReport helps residents submit reports, upload evidence, receive tracking numbers, and monitor case updates from the barangay or authorized offices — calm, secure, and traceable.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button onclick="navigate('submit')" class="h-[48px] px-7 rounded-[12px] bg-civicBlue text-white font-semibold text-[15px] shadow-[0_8px_20px_rgba(47,128,168,0.25)] hover:bg-civicDark transition flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-[18px] h-[18px]"></i> Submit a Report
+            </button>
+            <button onclick="navigate('track')" class="h-[48px] px-7 rounded-[12px] bg-white border border-borderLight font-semibold text-[15px] hover:border-slateDark/20 transition flex items-center gap-2">
+              <i data-lucide="search" class="w-[18px] h-[18px]"></i> Track My Report
+            </button>
+          </div>
+          <div class="mt-8 flex items-center gap-6 text-[13px]">
+            <div class="flex -space-x-2">
+              <div class="w-8 h-8 rounded-full bg-pastelBlue border-2 border-white flex items-center justify-center text-[11px] font-bold">BV</div>
+              <div class="w-8 h-8 rounded-full bg-mint border-2 border-white flex items-center justify-center text-[11px] font-bold">DS</div>
+              <div class="w-8 h-8 rounded-full bg-peach border-2 border-white flex items-center justify-center text-[11px] font-bold">LG</div>
+            </div>
+            <div class="leading-tight">
+              <div class="font-semibold">Trusted by barangays & LGU offices</div>
+              <div class="text-slateMuted text-[12px]">Reports are only visible to authorized personnel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Card Visual -->
+        <div class="relative">
+          <div class="absolute -top-8 -right-6 w-32 h-32 bg-lavender/60 rounded-full blur-2xl"></div>
+          <div class="absolute -bottom-10 -left-8 w-40 h-40 bg-mint/60 rounded-full blur-2xl"></div>
+          <div class="relative card-soft p-6 lg:p-7 rounded-[24px]">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[12px] bg-cream border border-borderLight flex items-center justify-center">
+                  <i data-lucide="shield-check" class="w-5 h-5 text-civicBlue"></i>
+                </div>
+                <div>
+                  <div class="text-[13px] font-semibold tracking-wide uppercase text-slateMuted">Live Report</div>
+                  <div class="font-bold text-[14px] flex items-center gap-2">CER-2026-00125 <button class="text-[11px] px-2 py-0.5 rounded-full bg-[#EEF6FB] text-civicBlue font-semibold border border-civicBlue/20">Copy</button></div>
+                </div>
+              </div>
+              <span class="pill bg-[#EAF6FB] text-civicBlue border border-civicBlue/15">Pending Verification</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex gap-3 text-[13px]">
+                <div class="w-20 text-slateMuted">Type</div><div class="font-medium">Social welfare concern</div>
+              </div>
+              <div class="flex gap-3 text-[13px]">
+                <div class="w-20 text-slateMuted">Barangay</div><div class="font-medium">San Vicente</div>
+              </div>
+              <div class="flex gap-3 text-[13px]">
+                <div class="w-20 text-slateMuted">Submitted</div><div class="font-medium">Oct 12, 2026 • 2:45 PM</div>
+              </div>
+              <div class="h-px bg-borderLight my-4"></div>
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-6 h-6 rounded-full bg-mint flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></div>
+                  <div class="text-[13px] font-medium">Report Submitted</div>
+                  <div class="ml-auto text-[11px] text-slateMuted">2:45 PM</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-6 h-6 rounded-full bg-pastelBlue flex items-center justify-center"><i data-lucide="eye" class="w-3.5 h-3.5 text-civicBlue"></i></div>
+                  <div class="text-[13px] font-medium">Verified by Desk Officer</div>
+                  <div class="ml-auto text-[11px] text-slateMuted">3:10 PM</div>
+                </div>
+                <div class="flex items-center gap-3 opacity-60">
+                  <div class="w-6 h-6 rounded-full bg-white border border-borderLight flex items-center justify-center"><div class="w-2 h-2 rounded-full bg-slateMuted"></div></div>
+                  <div class="text-[13px]">Referred to DSWD</div>
+                  <div class="ml-auto text-[11px]">Pending</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 p-3 rounded-[12px] bg-cream border border-borderLight flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-white border flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4 text-slateMuted"></i></div>
+              <div class="text-[11px] leading-[1.4] text-slateMuted"><b class="text-slateDark font-semibold">Privacy protected.</b> Only assigned barangay & referral offices can view details.</div>
+            </div>
+          </div>
+
+          <!-- floating chips -->
+          <div class="absolute -bottom-5 left-6 lg:-left-4 card-soft px-3.5 py-2.5 rounded-[12px] flex items-center gap-2.5 shadow-soft-lg">
+            <div class="w-8 h-8 rounded-full bg-softYellow flex items-center justify-center"><i data-lucide="clock-3" class="w-4 h-4"></i></div>
+            <div class="text-[12px] leading-tight"><div class="font-semibold">Avg. response: 2.4h</div><div class="text-slateMuted text-[11px]">Barangay verification</div></div>
+          </div>
+          <div class="absolute -top-3 right-10 card-soft px-3 py-2 rounded-[12px] flex items-center gap-2 text-[12px] font-semibold shadow-soft-lg">
+            <span class="w-2 h-2 rounded-full bg-mintDeep"></span> 1,284 reports resolved
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="max-w-[1180px] mx-auto px-5 lg:px-6 pb-16">
+      <div class="flex items-end justify-between mb-6">
+        <h2 class="text-[22px] font-bold tracking-tight">Quick Actions</h2>
+        <div class="hidden lg:block text-[13px] text-slateMuted">Choose what you need to do — no account required to start</div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 lg:gap-5">
+        <button onclick="navigate('submit')" class="card-soft p-6 text-left hover:shadow-soft-lg hover:-translate-y-[1px] transition group">
+          <div class="w-12 h-12 rounded-[14px] bg-[#EAF6FB] border border-[#CDE8F3] flex items-center justify-center mb-4 group-hover:scale-105 transition"><i data-lucide="file-plus" class="w-6 h-6 text-civicBlue"></i></div>
+          <div class="font-semibold text-[16px]">Submit Report</div>
+          <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">File an incident or complaint online with evidence and location.</div>
+          <div class="mt-4 text-[13px] font-semibold text-civicBlue flex items-center gap-1">Start reporting <i data-lucide="arrow-right" class="w-4 h-4"></i></div>
+        </button>
+        <button onclick="navigate('track')" class="card-soft p-6 text-left hover:shadow-soft-lg hover:-translate-y-[1px] transition group">
+          <div class="w-12 h-12 rounded-[14px] bg-[#E9FBF0] border border-[#C7ECD8] flex items-center justify-center mb-4 group-hover:scale-105 transition"><i data-lucide="search-check" class="w-6 h-6 text-[#2A7A52]"></i></div>
+          <div class="font-semibold text-[16px]">Track Status</div>
+          <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">Check your report using tracking number and contact verification.</div>
+          <div class="mt-4 text-[13px] font-semibold text-civicBlue flex items-center gap-1">Track now <i data-lucide="arrow-right" class="w-4 h-4"></i></div>
+        </button>
+        <button onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})" class="card-soft p-6 text-left hover:shadow-soft-lg hover:-translate-y-[1px] transition group">
+          <div class="w-12 h-12 rounded-[14px] bg-[#FFF1E7] border border-[#FFD8C2] flex items-center justify-center mb-4 group-hover:scale-105 transition"><i data-lucide="book-open" class="w-6 h-6 text-[#9C5A36]"></i></div>
+          <div class="font-semibold text-[16px]">Learn the Process</div>
+          <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">Understand how barangay reviews, refers, and resolves cases.</div>
+          <div class="mt-4 text-[13px] font-semibold text-civicBlue flex items-center gap-1">How it works <i data-lucide="arrow-right" class="w-4 h-4"></i></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="how-it-works" class="bg-white border-y border-borderLight">
+      <div class="max-w-[1180px] mx-auto px-5 lg:px-6 py-14 lg:py-20">
+        <div class="max-w-[640px]">
+          <h2 class="text-[28px] font-bold tracking-tight">How it works</h2>
+          <p class="mt-2 text-[14px] text-slateMuted leading-[1.6]">A clear, traceable workflow — from resident submission to barangay action and referral. Every step is logged and visible.</p>
+        </div>
+        <div class="mt-10 grid lg:grid-cols-4 gap-6 relative">
+          <div class="hidden lg:block absolute top-[32px] left-[12%] right-[12%] h-px bg-gradient-to-r from-borderLight via-borderLight to-borderLight border-dashed"></div>
+          <div class="relative">
+            <div class="w-16 h-16 rounded-[18px] bg-pastelBlue/40 border border-pastelBlue/60 flex items-center justify-center text-civicBlue mb-4"><i data-lucide="send" class="w-7 h-7"></i></div>
+            <div class="text-[12px] font-bold tracking-widest text-civicBlue uppercase">Step 1</div>
+            <div class="font-semibold mt-1">Submit Report</div>
+            <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">Fill a guided form, add location, description, and optional evidence.</div>
+          </div>
+          <div class="relative">
+            <div class="w-16 h-16 rounded-[18px] bg-mint/50 border border-mint flex items-center justify-center text-[#2A7A52] mb-4"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
+            <div class="text-[12px] font-bold tracking-widest text-[#2A7A52] uppercase">Step 2</div>
+            <div class="font-semibold mt-1">Barangay Reviews</div>
+            <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">Desk officer verifies details, categorizes, and sets priority.</div>
+          </div>
+          <div class="relative">
+            <div class="w-16 h-16 rounded-[18px] bg-peach/60 border border-peach flex items-center justify-center text-[#9C5A36] mb-4"><i data-lucide="arrow-left-right" class="w-7 h-7"></i></div>
+            <div class="text-[12px] font-bold tracking-widest text-[#9C5A36] uppercase">Step 3</div>
+            <div class="font-semibold mt-1">Refer or Act</div>
+            <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">Case is acted upon or referred to DSWD, LGU, or law enforcement.</div>
+          </div>
+          <div class="relative">
+            <div class="w-16 h-16 rounded-[18px] bg-lavender/60 border border-[#CFC8FF] flex items-center justify-center text-[#5A4DB2] mb-4"><i data-lucide="badge-check" class="w-7 h-7"></i></div>
+            <div class="text-[12px] font-bold tracking-widest text-[#5A4DB2] uppercase">Step 4</div>
+            <div class="font-semibold mt-1">Track Until Resolved</div>
+            <div class="text-[13px] text-slateMuted mt-1 leading-[1.5]">You receive updates via tracking page. No need to visit barangay.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who Can Use -->
+    <section class="max-w-[1180px] mx-auto px-5 lg:px-6 py-14">
+      <h2 class="text-[22px] font-bold tracking-tight">Who can use this?</h2>
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-cream border flex items-center justify-center mb-3"><i data-lucide="users" class="w-4 h-4"></i></div>
+          <div class="font-semibold text-[13px]">Residents</div>
+          <div class="text-[11px] text-slateMuted mt-1 leading-[1.4]">Submit & track reports securely</div>
+        </div>
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-pastelBlue/30 border border-pastelBlue/40 flex items-center justify-center mb-3"><i data-lucide="building-2" class="w-4 h-4 text-civicBlue"></i></div>
+          <div class="font-semibold text-[13px]">Barangay Desk</div>
+          <div class="text-[11px] text-slateMuted mt-1">Verify & categorize</div>
+        </div>
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-mint/40 border border-mint flex items-center justify-center mb-3"><i data-lucide="crown" class="w-4 h-4"></i></div>
+          <div class="font-semibold text-[13px]">Barangay Officials</div>
+          <div class="text-[11px] text-slateMuted mt-1">Review & approve actions</div>
+        </div>
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-peach/40 border border-peach flex items-center justify-center mb-3"><i data-lucide="heart-handshake" class="w-4 h-4"></i></div>
+          <div class="font-semibold text-[13px]">DSWD</div>
+          <div class="text-[11px] text-slateMuted mt-1">Handle welfare cases</div>
+        </div>
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-lavender/50 border border-lavender flex items-center justify-center mb-3"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+          <div class="font-semibold text-[13px]">LGU Offices</div>
+          <div class="text-[11px] text-slateMuted mt-1">Coordinate services</div>
+        </div>
+        <div class="card-soft p-4">
+          <div class="w-9 h-9 rounded-[10px] bg-softYellow/60 border border-[#F6DFA2] flex items-center justify-center mb-3"><i data-lucide="shield" class="w-4 h-4"></i></div>
+          <div class="font-semibold text-[13px]">Law Enforcement</div>
+          <div class="text-[11px] text-slateMuted mt-1">Assist when needed</div>
+        </div>
+      </div>
+
+      <!-- Privacy -->
+      <div class="mt-10 card-soft p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center gap-4 bg-gradient-to-br from-white to-[#F8F5FF]">
+        <div class="w-12 h-12 rounded-[14px] bg-lavender/70 border border-lavender flex items-center justify-center shrink-0"><i data-lucide="lock-keyhole" class="w-6 h-6 text-[#5A4DB2]"></i></div>
+        <div class="flex-1">
+          <div class="font-semibold">Your information is protected</div>
+          <div class="text-[13px] text-slateMuted leading-[1.5] mt-1">Personal information and report details are only accessible to authorized personnel based on their assigned roles. Staff actions are logged for accountability.</div>
+        </div>
+        <button class="h-10 px-4 rounded-[10px] bg-white border border-borderLight text-[13px] font-semibold hover:border-slateDark/20 whitespace-nowrap">Read Data Privacy Notice</button>
+      </div>
+    </section>
+
+    <footer class="border-t border-borderLight bg-white">
+      <div class="max-w-[1180px] mx-auto px-5 lg:px-6 py-10 flex flex-col lg:flex-row justify-between gap-6 text-[13px] text-slateMuted">
+        <div>
+          <div class="flex items-center gap-2 text-slateDark font-bold text-[14px]"><div class="w-7 h-7 rounded-lg bg-civicBlue flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4 text-white"></i></div> Canaman eReport</div>
+          <div class="mt-2 leading-[1.5] max-w-[360px]">A minimalist pastel civic dashboard — friendly for residents, efficient for barangay staff, and traceable for everyone.</div>
+        </div>
+        <div class="flex gap-10">
+          <div><div class="font-semibold text-slateDark mb-2">Platform</div><div class="space-y-1.5"><div>Submit Report</div><div>Track Report</div><div>How it Works</div></div></div>
+          <div><div class="font-semibold text-slateDark mb-2">Support</div><div class="space-y-1.5"><div>FAQ / Help</div><div>Data Privacy</div><div>Contact Barangay</div></div></div>
+        </div>
+      </div>
+      <div class="border-t border-borderLight py-4 text-center text-[11px] text-slateMuted tracking-wide">© 2026 Municipality of Canaman • Report. Refer. Resolve.</div>
+    </footer>
+  </main>
+
+  <!-- SUBMIT REPORT VIEW -->
+  <main id="view-submit" class="view hidden">
+    <div class="max-w-[880px] mx-auto px-5 lg:px-6 py-8 lg:py-12">
+      <button onclick="navigate('home')" class="text-[13px] font-medium flex items-center gap-1.5 text-slateMuted hover:text-slateDark mb-6"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to home</button>
+      
+      <div class="mb-8">
+        <h1 class="text-[28px] font-bold tracking-tight">Submit a Report</h1>
+        <p class="text-[14px] text-slateMuted mt-2">Please provide as much detail as possible to help barangay personnel review your report.</p>
+      </div>
+
+      <!-- Stepper -->
+      <div class="card-soft p-4 lg:p-5 mb-6">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 flex-1">
+            <div id="step-dot-1" class="w-8 h-8 rounded-full bg-civicBlue text-white flex items-center justify-center text-[13px] font-bold">1</div>
+            <div class="hidden lg:block"><div class="text-[13px] font-semibold">Reporter</div><div class="text-[11px] text-slateMuted">Your info</div></div>
+            <div class="flex-1 h-px bg-borderLight mx-2 lg:mx-3"></div>
+          </div>
+          <div class="flex items-center gap-3 flex-1">
+            <div id="step-dot-2" class="w-8 h-8 rounded-full bg-white border border-borderLight text-slateMuted flex items-center justify-center text-[13px] font-bold">2</div>
+            <div class="hidden lg:block"><div class="text-[13px] font-semibold text-slateMuted" id="step-label-2">Incident</div><div class="text-[11px] text-slateMuted">Details</div></div>
+            <div class="flex-1 h-px bg-borderLight mx-2 lg:mx-3"></div>
+          </div>
+          <div class="flex items-center gap-3 flex-1">
+            <div id="step-dot-3" class="w-8 h-8 rounded-full bg-white border border-borderLight text-slateMuted flex items-center justify-center text-[13px] font-bold">3</div>
+            <div class="hidden lg:block"><div class="text-[13px] font-semibold text-slateMuted" id="step-label-3">Evidence</div><div class="text-[11px] text-slateMuted">Upload</div></div>
+            <div class="flex-1 h-px bg-borderLight mx-2 lg:mx-3"></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="step-dot-4" class="w-8 h-8 rounded-full bg-white border border-borderLight text-slateMuted flex items-center justify-center text-[13px] font-bold">4</div>
+            <div class="hidden lg:block"><div class="text-[13px] font-semibold text-slateMuted" id="step-label-4">Review</div><div class="text-[11px] text-slateMuted">Submit</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <div class="card-soft p-6 lg:p-8">
+        <!-- Step 1 -->
+        <div id="form-step-1" class="form-step">
+          <h3 class="font-semibold text-[16px]">Reporter Information</h3>
+          <p class="text-[13px] text-slateMuted mt-1 mb-6">If you are logged in, this will be pre-filled. Your contact is used only for verification.</p>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div><label class="text-[13px] font-medium">Full Name</label><input id="f-name" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Juan Dela Cruz"></div>
+            <div><label class="text-[13px] font-medium">Contact Number</label><input id="f-contact" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="09XX XXX XXXX"><div class="text-[11px] text-slateMuted mt-1">We will use this only for report verification.</div></div>
+            <div><label class="text-[13px] font-medium">Email Address <span class="text-slateMuted font-normal">(optional)</span></label><input id="f-email" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="juan@email.com"></div>
+            <div><label class="text-[13px] font-medium">Barangay</label><select id="f-barangay" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"><option>San Vicente</option><option>San Agustin</option><option>Pangpang</option><option>Baras</option><option>Tibgao</option><option>Sua</option></select></div>
+            <div class="lg:col-span-2"><label class="text-[13px] font-medium">Address</label><input id="f-address" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Purok, Street, House No."></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="form-step-2" class="form-step hidden">
+          <h3 class="font-semibold text-[16px]">Incident Details</h3>
+          <p class="text-[13px] text-slateMuted mt-1 mb-6">Provide clear facts. Avoid including sensitive data unrelated to the incident.</p>
+          <div class="grid gap-4">
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div><label class="text-[13px] font-medium">Incident Type</label><select id="f-type" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"><option>Complaint</option><option>Dispute</option><option>Violence-related concern</option><option>Property concern</option><option>Public disturbance</option><option>Social welfare concern</option><option>Other</option></select></div>
+              <div><label class="text-[13px] font-medium">Date and Time of Incident</label><input id="f-datetime" type="datetime-local" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"></div>
+            </div>
+            <div><label class="text-[13px] font-medium">Incident Location</label><input id="f-location" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="e.g., Zone 3, San Vicente, near barangay hall"></div>
+            <div><label class="text-[13px] font-medium">Description</label><textarea id="f-desc" rows="4" class="mt-1.5 w-full px-3.5 py-3 rounded-[12px] border border-borderLight bg-white text-[14px] resize-none" placeholder="Describe what happened, when, and who was involved..."></textarea><div class="text-[11px] text-slateMuted mt-1">Please provide as much detail as possible.</div></div>
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div><label class="text-[13px] font-medium">Persons Involved <span class="text-slateMuted font-normal">(optional)</span></label><input id="f-persons" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Names or descriptions"></div>
+              <div class="flex items-end pb-1"><label class="flex items-center gap-2.5 p-3 rounded-[12px] border border-borderLight bg-cream w-full cursor-pointer hover:border-civicBlue/30"><input type="checkbox" id="f-urgent" class="w-4 h-4 accent-civicBlue"><span class="text-[13px] font-medium">This is urgent and needs immediate attention</span></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="form-step-3" class="form-step hidden">
+          <h3 class="font-semibold text-[16px]">Upload Evidence</h3>
+          <p class="text-[13px] text-slateMuted mt-1 mb-6">You may upload photos, screenshots, or documents related to the incident. Max 5MB per file.</p>
+          <div id="dropzone" class="border-2 border-dashed border-borderLight rounded-[16px] bg-[#FCFCFB] p-8 text-center hover:border-civicBlue/40 hover:bg-[#F8FBFD] transition cursor-pointer">
+            <div class="w-12 h-12 rounded-[12px] bg-pastelBlue/30 border border-pastelBlue/50 mx-auto flex items-center justify-center mb-3"><i data-lucide="upload-cloud" class="w-6 h-6 text-civicBlue"></i></div>
+            <div class="font-medium text-[14px]">Drag and drop photos here or browse files</div>
+            <div class="text-[12px] text-slateMuted mt-1">JPG, PNG, PDF • Max 5MB per file</div>
+            <input type="file" id="file-input" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden">
+            <button onclick="document.getElementById('file-input').click()" class="mt-4 h-9 px-4 rounded-[10px] bg-white border border-borderLight text-[13px] font-semibold">Browse files</button>
+          </div>
+          <div id="file-list" class="mt-4 grid gap-2"></div>
+          <div class="mt-6 p-3 rounded-[12px] bg-softYellow/40 border border-[#F6DFA2] flex gap-2.5 text-[12px] leading-[1.5]"><i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i><div><b>Reminder:</b> Do not upload sensitive personal documents unrelated to the incident. Evidence is visible only to authorized personnel.</div></div>
+        </div>
+
+        <!-- Step 4 -->
+        <div id="form-step-4" class="form-step hidden">
+          <h3 class="font-semibold text-[16px]">Review and Submit</h3>
+          <p class="text-[13px] text-slateMuted mt-1 mb-6">Please review your details before submitting.</p>
+          <div id="review-card" class="rounded-[16px] border border-borderLight bg-cream p-5 space-y-3 text-[13px]"></div>
+          <label class="mt-6 flex gap-2.5 p-3.5 rounded-[12px] border border-borderLight bg-white cursor-pointer"><input type="checkbox" id="confirm-check" class="mt-0.5 w-4 h-4 accent-civicBlue"><span class="text-[13px] leading-[1.5]">I confirm that the information I provided is true and accurate to the best of my knowledge, and I consent to its use for barangay verification and referral if needed.</span></label>
+        </div>
+
+        <div class="mt-8 flex justify-between">
+          <button id="prev-btn" onclick="prevStep()" class="hidden h-[44px] px-5 rounded-[12px] bg-white border border-borderLight font-semibold text-[14px]">Back</button>
+          <div class="ml-auto flex gap-2">
+            <button id="next-btn" onclick="nextStep()" class="h-[44px] px-7 rounded-[12px] bg-civicBlue text-white font-semibold text-[14px] hover:bg-civicDark">Continue</button>
+            <button id="submit-btn" onclick="submitReport()" class="hidden h-[44px] px-7 rounded-[12px] bg-civicBlue text-white font-semibold text-[14px] hover:bg-civicDark flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Submit Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div id="submit-success" class="hidden card-soft p-8 lg:p-10 text-center mt-6">
+        <div class="w-16 h-16 rounded-full bg-mint/60 border border-mint mx-auto flex items-center justify-center mb-4"><i data-lucide="check" class="w-8 h-8 text-[#2A7A52]"></i></div>
+        <h2 class="text-[24px] font-bold">Report Submitted Successfully</h2>
+        <p class="text-[14px] text-slateMuted mt-2 max-w-[420px] mx-auto">Please save your tracking number. You can use it to monitor your report progress anytime.</p>
+        <div class="mt-6 inline-flex flex-col items-center gap-2 p-5 rounded-[16px] bg-cream border border-borderLight">
+          <div class="text-[11px] tracking-widest font-bold uppercase text-slateMuted">Tracking Number</div>
+          <div class="flex items-center gap-3">
+            <div id="success-tracking" class="text-[22px] font-bold tracking-tight">CER-2026-000123</div>
+            <button onclick="copyTracking()" class="h-7 px-2.5 rounded-full bg-white border text-[11px] font-semibold flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy</button>
+          </div>
+          <div class="flex items-center gap-2 mt-1"><span class="pill bg-[#EAF6FB] text-civicBlue border border-civicBlue/15">Pending Verification</span><span class="text-[12px] text-slateMuted">• San Vicente</span></div>
+        </div>
+        <div class="mt-8 flex flex-wrap justify-center gap-2.5">
+          <button onclick="navigate('track')" class="h-[44px] px-6 rounded-[12px] bg-civicBlue text-white font-semibold text-[14px]">Track This Report</button>
+          <button onclick="window.print()" class="h-[44px] px-6 rounded-[12px] bg-white border border-borderLight font-semibold text-[14px]">Download Confirmation</button>
+          <button onclick="resetForm()" class="h-[44px] px-6 rounded-[12px] bg-cream border border-borderLight font-semibold text-[14px]">Submit Another</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TRACK VIEW -->
+  <main id="view-track" class="view hidden">
+    <div class="max-w-[720px] mx-auto px-5 lg:px-6 py-10 lg:py-16">
+      <button onclick="navigate('home')" class="text-[13px] font-medium flex items-center gap-1.5 text-slateMuted hover:text-slateDark mb-6"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to home</button>
+      <div class="text-center mb-8">
+        <h1 class="text-[28px] font-bold tracking-tight">Track Your Report</h1>
+        <p class="text-[14px] text-slateMuted mt-2">Enter your tracking number to see the latest available update. No need to call or visit.</p>
+      </div>
+
+      <div class="card-soft p-6 lg:p-7">
+        <div class="grid gap-4">
+          <div><label class="text-[13px] font-medium">Tracking Number</label><div class="mt-1.5 flex gap-2"><input id="track-input" class="flex-1 h-[46px] px-4 rounded-[12px] border border-borderLight bg-white text-[15px] font-medium tracking-wide" placeholder="CER-2026-000123" value="CER-2026-000123"><button onclick="doTrack()" class="h-[46px] px-6 rounded-[12px] bg-civicBlue text-white font-semibold text-[14px] hover:bg-civicDark flex items-center gap-2"><i data-lucide="search" class="w-4 h-4"></i> Track</button></div><div class="text-[11px] text-slateMuted mt-2 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3"></i> Example format: CER-2026-000123 — found on your confirmation.</div></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-[13px] font-medium">Contact Number <span class="text-slateMuted font-normal">(for verification)</span></label><input class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="09XX XXX XXXX"></div>
+            <div class="flex items-end"><div class="text-[11px] text-slateMuted leading-[1.4] p-2.5 rounded-[10px] bg-cream border border-borderLight"><b class="text-slateDark">Privacy:</b> We only use this to verify ownership of the report.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tracking Result -->
+      <div id="track-result" class="hidden mt-6">
+        <div class="card-soft p-6 lg:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+            <div>
+              <div class="flex items-center gap-3"><div id="track-no" class="text-[20px] font-bold">CER-2026-000123</div><span id="track-status" class="pill bg-[#FFF0E3] text-[#9C5A36] border border-peach">Referred to DSWD</span></div>
+              <div class="text-[12px] text-slateMuted mt-1">Complaint • San Vicente • Submitted Oct 12, 2026</div>
+            </div>
+            <div class="flex gap-2"><button class="h-8 px-3 rounded-full bg-cream border border-borderLight text-[12px] font-semibold">Copy Link</button><button class="h-8 px-3 rounded-full bg-white border border-borderLight text-[12px] font-semibold">Print</button></div>
+          </div>
+
+          <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
+            <div>
+              <div class="font-semibold text-[14px] mb-4">Status Timeline</div>
+              <div class="relative space-y-1">
+                <div class="timeline-item relative pl-9 pb-6">
+                  <div class="timeline-line"></div>
+                  <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-mint border border-mint flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></div>
+                  <div class="flex justify-between gap-2"><div class="font-medium text-[13px]">Report Submitted</div><div class="text-[11px] text-slateMuted">Oct 12, 2:45 PM</div></div>
+                  <div class="text-[12px] text-slateMuted mt-1">Your report was received and assigned tracking number.</div>
+                </div>
+                <div class="timeline-item relative pl-9 pb-6">
+                  <div class="timeline-line"></div>
+                  <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-mint border border-mint flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></div>
+                  <div class="flex justify-between gap-2"><div class="font-medium text-[13px]">Verified by Barangay Desk Officer</div><div class="text-[11px] text-slateMuted">Oct 12, 3:10 PM</div></div>
+                  <div class="text-[12px] text-slateMuted mt-1">Confirmed valid. Categorized as <b>Social Welfare Concern</b>.</div>
+                </div>
+                <div class="timeline-item relative pl-9 pb-6">
+                  <div class="timeline-line"></div>
+                  <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-peach border border-peach flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i></div>
+                  <div class="flex justify-between gap-2"><div class="font-medium text-[13px]">Referred to DSWD</div><div class="text-[11px] text-slateMuted">Oct 12, 4:02 PM</div></div>
+                  <div class="text-[12px] text-slateMuted mt-1">Case sent for social worker assessment. Reason: needs welfare evaluation.</div>
+                </div>
+                <div class="timeline-item relative pl-9 pb-6">
+                  <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-pastelBlue border border-pastelBlue flex items-center justify-center animate-pulse"><div class="w-2 h-2 rounded-full bg-civicBlue"></div></div>
+                  <div class="flex justify-between gap-2"><div class="font-medium text-[13px]">Under Review</div><div class="text-[11px] text-slateMuted">Now</div></div>
+                  <div class="text-[12px] text-slateMuted mt-1">DSWD officer is reviewing. You will be notified on next update.</div>
+                </div>
+                <div class="timeline-item relative pl-9 opacity-40">
+                  <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-white border border-borderLight flex items-center justify-center"><div class="w-2 h-2 rounded-full bg-slateMuted"></div></div>
+                  <div class="font-medium text-[13px]">Resolved</div>
+                  <div class="text-[12px] text-slateMuted mt-1">Final resolution and closing remarks.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="rounded-[16px] bg-cream border border-borderLight p-4">
+                <div class="text-[12px] font-semibold tracking-wide uppercase text-slateMuted mb-3">Status Card</div>
+                <div class="space-y-2.5 text-[13px]">
+                  <div class="flex justify-between"><span class="text-slateMuted">Current Status</span><span class="font-semibold">Referred to DSWD</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Barangay</span><span class="font-medium">San Vicente</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Incident Type</span><span class="font-medium">Social welfare</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Date Submitted</span><span class="font-medium">Oct 12, 2026</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Last Updated</span><span class="font-medium">Oct 12, 4:02 PM</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Assigned Office</span><span class="pill bg-lavender text-[#5A4DB2] border border-[#CFC8FF]">DSWD</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Next Step</span><span class="font-medium text-civicBlue">DSWD review</span></div>
+                </div>
+              </div>
+              <div class="rounded-[16px] bg-[#EAF6FB] border border-[#CDE8F3] p-4 flex gap-2.5">
+                <i data-lucide="shield" class="w-4 h-4 text-civicBlue mt-0.5"></i>
+                <div class="text-[11px] leading-[1.5] text-[#245F7C]"><b>Note:</b> Sensitive staff notes and internal discussions are not shown here. Only appropriate public updates are visible.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RESIDENT DASHBOARD (public layout version) -->
+  <main id="view-resident" class="view hidden">
+    <div class="max-w-[1180px] mx-auto px-5 lg:px-6 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-[24px] font-bold tracking-tight">Good afternoon, Juan</h1>
+          <p class="text-[13px] text-slateMuted mt-1">Here's what's happening with your reports. Track progress without visiting the barangay.</p>
+        </div>
+        <button onclick="navigate('submit')" class="h-[42px] px-5 rounded-[12px] bg-civicBlue text-white font-semibold text-[13px] flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Submit New Report</button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+        <div class="card-soft p-4 lg:p-5"><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">My Reports</div><div class="text-[28px] font-bold mt-2">5</div><div class="text-[12px] text-slateMuted">Total submitted</div></div>
+        <div class="card-soft p-4 lg:p-5 bg-[#FFFBEA] border-[#F6DFA2]"><div class="text-[11px] font-bold tracking-widest uppercase text-[#8A6A00]">Pending</div><div class="text-[28px] font-bold mt-2">1</div><div class="text-[12px] text-[#8A6A00]/70">Awaiting verification</div></div>
+        <div class="card-soft p-4 lg:p-5 bg-[#EAF6FB] border-[#CDE8F3]"><div class="text-[11px] font-bold tracking-widest uppercase text-civicBlue">Ongoing</div><div class="text-[28px] font-bold mt-2 text-civicBlue">2</div><div class="text-[12px] text-civicBlue/70">In progress</div></div>
+        <div class="card-soft p-4 lg:p-5 bg-[#E9FBF0] border-[#C7ECD8]"><div class="text-[11px] font-bold tracking-widest uppercase text-[#2A7A52]">Resolved</div><div class="text-[28px] font-bold mt-2 text-[#2A7A52]">2</div><div class="text-[12px] text-[#2A7A52]/70">Completed cases</div></div>
+      </div>
+
+      <div class="grid lg:grid-cols-[1fr_320px] gap-5">
+        <div class="card-soft p-0 overflow-hidden">
+          <div class="p-5 flex items-center justify-between border-b border-borderLight"><div class="font-semibold">My Recent Reports</div><button class="text-[12px] font-semibold text-civicBlue">View all</button></div>
+          <div class="divide-y divide-borderLight/70">
+            <div class="p-4 flex items-center justify-between hover:bg-cream/60 transition cursor-pointer" onclick="navigate('track')"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-[10px] bg-lavender/60 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5 text-[#5A4DB2]"></i></div><div><div class="font-medium text-[13px]">CER-2026-000123 • Complaint</div><div class="text-[11px] text-slateMuted">San Vicente • Oct 12, 2026</div></div></div><div class="flex items-center gap-2"><span class="pill bg-[#FFF0E3] text-[#9C5A36] border border-peach">Referred</span><i data-lucide="chevron-right" class="w-4 h-4 text-slateMuted"></i></div></div>
+            <div class="p-4 flex items-center justify-between hover:bg-cream/60"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-[10px] bg-pastelBlue/30 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5 text-civicBlue"></i></div><div><div class="font-medium text-[13px]">CER-2026-000118 • Public disturbance</div><div class="text-[11px] text-slateMuted">Baras • Oct 10, 2026</div></div></div><div class="flex items-center gap-2"><span class="pill bg-softYellow border border-[#F6DFA2]">Ongoing</span><i data-lucide="chevron-right" class="w-4 h-4 text-slateMuted"></i></div></div>
+            <div class="p-4 flex items-center justify-between hover:bg-cream/60"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-[10px] bg-mint/40 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5 text-[#2A7A52]"></i></div><div><div class="font-medium text-[13px]">CER-2026-000095 • Property concern</div><div class="text-[11px] text-slateMuted">San Vicente • Oct 5, 2026</div></div></div><div class="flex items-center gap-2"><span class="pill bg-mint text-[#2A7A52] border border-mint">Resolved</span><i data-lucide="chevron-right" class="w-4 h-4 text-slateMuted"></i></div></div>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="card-soft p-5">
+            <div class="font-semibold text-[14px]">Need help?</div>
+            <div class="text-[13px] text-slateMuted mt-2 leading-[1.5]">Check how reports are handled, privacy rules, and what to expect after submission.</div>
+            <button class="mt-4 w-full h-10 rounded-[10px] bg-cream border border-borderLight font-semibold text-[13px]">Read FAQ / Help</button>
+          </div>
+          <div class="rounded-[16px] bg-civicBlue text-white p-5">
+            <div class="font-semibold">Barangay Contact</div>
+            <div class="text-[13px] text-white/80 mt-1 leading-[1.5]">San Vicente Barangay Hall<br>Open Mon-Fri 8AM-5PM</div>
+            <div class="mt-3 flex gap-2"><span class="text-[11px] px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Emergency: 911</span><span class="text-[11px] px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Hall: (054) 123-4567</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ========== STAFF LAYOUT ========== -->
+<div id="staff-layout" class="hidden min-h-screen bg-cream">
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex w-[260px] shrink-0 min-h-screen bg-white border-r border-borderLight flex-col sticky top-0 h-screen">
+      <div class="h-[72px] px-5 flex items-center gap-3 border-b border-borderLight">
+        <div class="w-9 h-9 rounded-[10px] bg-civicBlue flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5 text-white"></i></div>
+        <div><div class="font-bold text-[14px] leading-none">Canaman eReport</div><div class="text-[10px] tracking-widest font-semibold text-slateMuted uppercase mt-1">Staff Portal</div></div>
+      </div>
+      <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
+        <div class="text-[10px] font-bold tracking-widest uppercase text-slateMuted px-3 py-2">Main</div>
+        <button onclick="staffNav('dashboard')" data-staff="dashboard" class="staff-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] bg-[#EEF6FB] text-civicBlue font-semibold text-[13px]"><i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i> Dashboard</button>
+        <button onclick="staffNav('queue')" data-staff="queue" class="staff-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="inbox" class="w-[18px] h-[18px]"></i> Reports Queue <span class="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-softRed border border-[#FFB3B3]">18</span></button>
+        <button onclick="staffNav('referrals')" data-staff="referrals" class="staff-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="arrow-left-right" class="w-[18px] h-[18px]"></i> Referrals <span class="ml-auto text-[11px] px-1.5 py-0.5 rounded-full bg-peach border border-[#FFC9A0]">7</span></button>
+        <button onclick="staffNav('analytics')" data-staff="analytics" class="staff-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="bar-chart-3" class="w-[18px] h-[18px]"></i> Analytics</button>
+        <button onclick="staffNav('users')" data-staff="users" class="staff-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="users-2" class="w-[18px] h-[18px]"></i> User Management</button>
+        <div class="text-[10px] font-bold tracking-widest uppercase text-slateMuted px-3 py-2 mt-4">System</div>
+        <button class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="settings" class="w-[18px] h-[18px]"></i> System Settings</button>
+        <button class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] hover:bg-cream font-medium text-[13px]"><i data-lucide="scroll-text" class="w-[18px] h-[18px]"></i> Audit Logs</button>
+      </nav>
+      <div class="p-3 border-t border-borderLight">
+        <div class="rounded-[12px] bg-cream border border-borderLight p-3 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-civicBlue text-white flex items-center justify-center font-bold text-[12px]">DO</div>
+          <div class="flex-1 min-w-0"><div class="font-semibold text-[12px] truncate">Desk Officer</div><div class="text-[11px] text-slateMuted truncate">San Vicente • Barangay</div></div>
+          <button class="w-7 h-7 rounded-full bg-white border flex items-center justify-center"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <button onclick="navigate('home')" class="mt-3 w-full h-9 rounded-[10px] bg-white border border-borderLight text-[12px] font-semibold flex items-center justify-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Back to Public Site</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 min-w-0">
+      <!-- Topbar -->
+      <div class="h-[72px] bg-white/80 backdrop-blur-xl border-b border-borderLight sticky top-0 z-30 flex items-center justify-between px-4 lg:px-6 gap-4">
+        <div class="flex items-center gap-3">
+          <button id="staff-mobile-menu" class="lg:hidden w-9 h-9 rounded-xl bg-white border border-borderLight flex items-center justify-center"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <div class="hidden lg:block"><div class="text-[12px] text-slateMuted">Good morning, Desk Officer</div><div class="font-bold text-[16px] leading-tight">Barangay San Vicente Dashboard</div></div>
+          <div class="lg:hidden font-bold">Staff Dashboard</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="hidden md:flex items-center gap-2 h-10 px-3 rounded-[12px] bg-cream border border-borderLight w-[280px]"><i data-lucide="search" class="w-4 h-4 text-slateMuted"></i><input placeholder="Search tracking no., name..." class="bg-transparent flex-1 text-[13px] outline-none"></div>
+          <button class="w-10 h-10 rounded-[12px] bg-white border border-borderLight flex items-center justify-center relative"><i data-lucide="bell" class="w-5 h-5"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-softRed border-2 border-white rounded-full"></span></button>
+          <button class="w-10 h-10 rounded-[12px] bg-civicBlue text-white flex items-center justify-center font-bold text-[12px]">DO</button>
+        </div>
+      </div>
+
+      <!-- Staff Views -->
+      <div class="p-4 lg:p-6 max-w-[1280px]">
+        <!-- Dashboard -->
+        <div id="staff-view-dashboard" class="staff-view">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+            <div class="card-soft p-4 border-l-4 border-l-civicBlue"><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">New Reports</div><div class="text-[26px] font-bold mt-1">18</div><div class="text-[11px] text-slateMuted flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> +4 today</div></div>
+            <div class="card-soft p-4 border-l-4 border-l-[#A7D8F0]"><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">Pending Verification</div><div class="text-[26px] font-bold mt-1">9</div><div class="text-[11px] text-slateMuted">Needs review</div></div>
+            <div class="card-soft p-4 border-l-4 border-l-softYellow"><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">Ongoing Cases</div><div class="text-[26px] font-bold mt-1">22</div><div class="text-[11px] text-slateMuted">In progress</div></div>
+            <div class="card-soft p-4 border-l-4 border-l-peach"><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">Referred Cases</div><div class="text-[26px] font-bold mt-1">7</div><div class="text-[11px] text-slateMuted">With other offices</div></div>
+            <div class="card-soft p-4 border-l-4 border-l-mint bg-[#F6FCF8]"><div class="text-[11px] font-bold tracking-widest uppercase text-[#2A7A52]">Resolved This Month</div><div class="text-[26px] font-bold mt-1 text-[#2A7A52]">31</div><div class="text-[11px] text-[#2A7A52]/70">+12% vs last month</div></div>
+          </div>
+
+          <div class="grid lg:grid-cols-[1.6fr_0.9fr] gap-5">
+            <div class="card-soft p-0 overflow-hidden">
+              <div class="p-4 flex items-center justify-between border-b border-borderLight"><div class="font-semibold">Recent Reports Queue</div><div class="flex gap-2"><button class="h-7 px-2.5 rounded-full bg-cream border text-[11px] font-semibold">Priority</button><button onclick="staffNav('queue')" class="h-7 px-2.5 rounded-full bg-civicBlue text-white text-[11px] font-semibold">View all</button></div></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-[13px]">
+                  <thead class="text-[11px] tracking-widest uppercase text-slateMuted bg-cream/60"><tr><th class="text-left font-semibold px-4 py-2.5">Tracking No</th><th class="text-left font-semibold px-4 py-2.5">Type</th><th class="text-left font-semibold px-4 py-2.5">Barangay</th><th class="text-left font-semibold px-4 py-2.5">Status</th><th class="text-left font-semibold px-4 py-2.5">Updated</th><th class="text-left font-semibold px-4 py-2.5"></th></tr></thead>
+                  <tbody class="divide-y divide-borderLight/60">
+                    <tr class="hover:bg-cream/50 cursor-pointer" onclick="staffNav('report-details')"><td class="px-4 py-3 font-medium">CER-00125</td><td class="px-4 py-3">Social welfare</td><td class="px-4 py-3">San Vicente</td><td class="px-4 py-3"><span class="pill bg-[#FFF0E3] text-[#9C5A36] border border-peach">Referred</span></td><td class="px-4 py-3 text-slateMuted">2h ago</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                    <tr class="hover:bg-cream/50"><td class="px-4 py-3 font-medium">CER-00124</td><td class="px-4 py-3">Dispute</td><td class="px-4 py-3">Baras</td><td class="px-4 py-3"><span class="pill bg-[#EAF6FB] text-civicBlue border border-civicBlue/20">Pending</span></td><td class="px-4 py-3 text-slateMuted">4h ago</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                    <tr class="hover:bg-cream/50"><td class="px-4 py-3 font-medium">CER-00123</td><td class="px-4 py-3">Public disturbance</td><td class="px-4 py-3">Pangpang</td><td class="px-4 py-3"><span class="pill bg-softYellow border border-[#F6DFA2]">Ongoing</span></td><td class="px-4 py-3 text-slateMuted">Yesterday</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                    <tr class="hover:bg-cream/50"><td class="px-4 py-3 font-medium">CER-00122</td><td class="px-4 py-3">Complaint</td><td class="px-4 py-3">San Agustin</td><td class="px-4 py-3"><span class="pill bg-mint text-[#2A7A52] border border-mint">Verified</span></td><td class="px-4 py-3 text-slateMuted">Yesterday</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="card-soft p-4">
+                <div class="font-semibold text-[13px] mb-3">Incident Categories</div>
+                <canvas id="chart-categories" height="160"></canvas>
+              </div>
+              <div class="card-soft p-4">
+                <div class="font-semibold text-[13px] mb-3">Barangay Summary</div>
+                <div class="space-y-2.5 text-[12px]">
+                  <div class="flex justify-between"><span>San Vicente</span><div class="flex items-center gap-2"><div class="w-20 h-1.5 rounded-full bg-borderLight overflow-hidden"><div class="h-full bg-civicBlue w-[68%]"></div></div><span class="font-semibold">18</span></div></div>
+                  <div class="flex justify-between"><span>Baras</span><div class="flex items-center gap-2"><div class="w-20 h-1.5 rounded-full bg-borderLight overflow-hidden"><div class="h-full bg-mint w-[45%]"></div></div><span class="font-semibold">12</span></div></div>
+                  <div class="flex justify-between"><span>Pangpang</span><div class="flex items-center gap-2"><div class="w-20 h-1.5 rounded-full bg-borderLight overflow-hidden"><div class="h-full bg-peach w-[30%]"></div></div><span class="font-semibold">8</span></div></div>
+                </div>
+              </div>
+              <div class="card-soft p-4">
+                <div class="font-semibold text-[13px] mb-2">Recent Activity</div>
+                <div class="space-y-2.5 text-[11px] leading-[1.4]">
+                  <div class="flex gap-2"><div class="w-6 h-6 rounded-full bg-mint flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></div><div><b>DO</b> verified CER-00125 • <span class="text-slateMuted">2h ago</span></div></div>
+                  <div class="flex gap-2"><div class="w-6 h-6 rounded-full bg-peach flex items-center justify-center shrink-0"><i data-lucide="arrow-left-right" class="w-3 h-3"></i></div><div><b>DO</b> referred CER-00120 to DSWD • <span class="text-slateMuted">5h ago</span></div></div>
+                  <div class="flex gap-2"><div class="w-6 h-6 rounded-full bg-softYellow flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-3 h-3"></i></div><div><b>System</b> auto-reminder: 3 pending &gt;24h • <span class="text-slateMuted">Yesterday</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Queue -->
+        <div id="staff-view-queue" class="staff-view hidden">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-[20px] font-bold">Reports Queue</h2>
+            <div class="flex gap-2"><button class="h-9 px-3 rounded-[10px] bg-white border text-[13px] font-semibold">Export</button><button class="h-9 px-4 rounded-[10px] bg-civicBlue text-white text-[13px] font-semibold">+ New Report</button></div>
+          </div>
+          <div class="card-soft p-4 mb-4">
+            <div class="grid lg:grid-cols-6 gap-3">
+              <div class="lg:col-span-2 relative"><i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slateMuted"></i><input placeholder="Search tracking number" class="w-full h-10 pl-9 pr-3 rounded-[10px] border border-borderLight bg-white text-[13px]"></div>
+              <select class="h-10 px-3 rounded-[10px] border border-borderLight bg-white text-[13px]"><option>All Barangays</option><option>San Vicente</option><option>Baras</option></select>
+              <select class="h-10 px-3 rounded-[10px] border border-borderLight bg-white text-[13px]"><option>All Categories</option><option>Complaint</option><option>Welfare</option></select>
+              <select class="h-10 px-3 rounded-[10px] border border-borderLight bg-white text-[13px]"><option>All Status</option><option>Pending</option><option>Ongoing</option><option>Referred</option><option>Resolved</option></select>
+              <button class="h-10 rounded-[10px] bg-slateDark text-white text-[13px] font-semibold">Apply Filters</button>
+            </div>
+          </div>
+          <div class="card-soft p-0 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-[13px]">
+                <thead class="text-[11px] tracking-widest uppercase text-slateMuted bg-cream/60"><tr><th class="text-left font-semibold px-4 py-3">Tracking No.</th><th class="text-left font-semibold px-4 py-3">Reporter</th><th class="text-left font-semibold px-4 py-3">Barangay</th><th class="text-left font-semibold px-4 py-3">Category</th><th class="text-left font-semibold px-4 py-3">Status</th><th class="text-left font-semibold px-4 py-3">Priority</th><th class="text-left font-semibold px-4 py-3">Last Updated</th><th class="text-left font-semibold px-4 py-3">Action</th></tr></thead>
+                <tbody class="divide-y divide-borderLight/60">
+                  <tr class="hover:bg-cream/50 cursor-pointer" onclick="staffNav('report-details')"><td class="px-4 py-3 font-medium">CER-2026-00125</td><td class="px-4 py-3">J**** C***</td><td class="px-4 py-3">San Vicente</td><td class="px-4 py-3">Welfare</td><td class="px-4 py-3"><span class="pill bg-[#FFF0E3] border border-peach text-[#9C5A36]">Referred</span></td><td class="px-4 py-3"><span class="pill bg-softYellow border">Normal</span></td><td class="px-4 py-3 text-slateMuted">Oct 12, 4:02 PM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-civicBlue text-white text-[11px] font-semibold">View</button></td></tr>
+                  <tr class="hover:bg-cream/50"><td class="px-4 py-3 font-medium">CER-2026-00124</td><td class="px-4 py-3">M**** R***</td><td class="px-4 py-3">Baras</td><td class="px-4 py-3">Dispute</td><td class="px-4 py-3"><span class="pill bg-[#EAF6FB] text-civicBlue border">Pending</span></td><td class="px-4 py-3"><span class="pill bg-softRed border text-[#8A1F1F]">High</span></td><td class="px-4 py-3 text-slateMuted">Oct 12, 1:20 PM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                  <tr class="hover:bg-cream/50"><td class="px-4 py-3 font-medium">CER-2026-00123</td><td class="px-4 py-3">A**** L***</td><td class="px-4 py-3">Pangpang</td><td class="px-4 py-3">Disturbance</td><td class="px-4 py-3"><span class="pill bg-softYellow border">Ongoing</span></td><td class="px-4 py-3"><span class="pill bg-softYellow border">Normal</span></td><td class="px-4 py-3 text-slateMuted">Oct 11, 9:15 PM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3 flex items-center justify-between border-t border-borderLight text-[12px] text-slateMuted"><div>Showing 3 of 67 reports</div><div class="flex gap-1"><button class="w-7 h-7 rounded-lg bg-white border">1</button><button class="w-7 h-7 rounded-lg hover:bg-cream border">2</button><button class="w-7 h-7 rounded-lg hover:bg-cream border">3</button></div></div>
+          </div>
+        </div>
+
+        <!-- Report Details -->
+        <div id="staff-view-report-details" class="staff-view hidden">
+          <button onclick="staffNav('queue')" class="text-[13px] font-medium flex items-center gap-1.5 text-slateMuted hover:text-slateDark mb-4"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to queue • CER-2026-00125</button>
+          <div class="grid lg:grid-cols-[1fr_340px] gap-5">
+            <div class="space-y-4">
+              <div class="card-soft p-5">
+                <div class="flex items-start justify-between gap-4">
+                  <div><div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">Incident Type</div><div class="text-[18px] font-bold mt-1">Social Welfare Concern</div><div class="text-[13px] text-slateMuted mt-1">Barangay: San Vicente • Date: Oct 12, 2026, 2:30 PM • Location: Zone 3, near barangay hall</div></div>
+                  <span class="pill bg-[#FFF0E3] text-[#9C5A36] border border-peach">Referred to DSWD</span>
+                </div>
+                <div class="mt-5">
+                  <div class="font-semibold text-[13px]">Description</div>
+                  <div class="mt-2 text-[13px] leading-[1.6] text-slateDark bg-cream border border-borderLight rounded-[12px] p-4">The resident reported a concern involving a household needing immediate welfare assessment. Resident mentioned children present and requested confidential handling. Requested assistance for family support and evaluation.</div>
+                </div>
+                <div class="mt-5 grid lg:grid-cols-2 gap-4 text-[13px]">
+                  <div><div class="text-slateMuted text-[11px] uppercase tracking-wide font-semibold">Reporter (masked)</div><div class="font-medium mt-1">Juan Dela Cruz • 09XX XXX 1234 • San Vicente</div></div>
+                  <div><div class="text-slateMuted text-[11px] uppercase tracking-wide font-semibold">Persons Involved</div><div class="font-medium mt-1">Family of 4, Zone 3 (details in internal notes)</div></div>
+                </div>
+              </div>
+
+              <div class="card-soft p-5">
+                <div class="flex items-center justify-between mb-4"><div class="font-semibold text-[14px]">Evidence Attachments</div><span class="text-[11px] px-2 py-1 rounded-full bg-cream border">2 files</span></div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="rounded-[12px] border border-borderLight overflow-hidden group cursor-pointer"><div class="h-32 bg-gradient-to-br from-pastelBlue/20 to-lavender/30 flex items-center justify-center"><i data-lucide="image" class="w-8 h-8 text-slateMuted"></i></div><div class="p-2.5 flex justify-between items-center text-[12px]"><span class="font-medium">photo1.jpg</span><span class="text-slateMuted">2.1 MB</span></div></div>
+                  <div class="rounded-[12px] border border-borderLight overflow-hidden"><div class="h-32 bg-gradient-to-br from-mint/20 to-pastelBlue/20 flex items-center justify-center"><i data-lucide="file-text" class="w-8 h-8 text-slateMuted"></i></div><div class="p-2.5 flex justify-between items-center text-[12px]"><span class="font-medium">statement.pdf</span><span class="text-slateMuted">0.8 MB</span></div></div>
+                </div>
+              </div>
+
+              <div class="card-soft p-5">
+                <div class="font-semibold text-[14px] mb-4">Action Timeline</div>
+                <div class="space-y-1">
+                  <div class="timeline-item relative pl-9 pb-6"><div class="timeline-line"></div><div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-mint flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></div><div class="flex justify-between"><div class="font-medium text-[13px]">Report Submitted by Resident</div><div class="text-[11px] text-slateMuted">Oct 12, 2:45 PM</div></div><div class="text-[12px] text-slateMuted mt-1">Tracking CER-2026-00125 generated.</div></div>
+                  <div class="timeline-item relative pl-9 pb-6"><div class="timeline-line"></div><div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-pastelBlue flex items-center justify-center"><i data-lucide="eye" class="w-3.5 h-3.5 text-civicBlue"></i></div><div class="flex justify-between"><div class="font-medium text-[13px]">Verified by Desk Officer Maria Santos</div><div class="text-[11px] text-slateMuted">Oct 12, 3:10 PM</div></div><div class="text-[12px] text-slateMuted mt-1">Categorized as Social Welfare, Priority Normal. Internal note: handle with sensitivity.</div></div>
+                  <div class="timeline-item relative pl-9 pb-6"><div class="timeline-line"></div><div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-peach flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i></div><div class="flex justify-between"><div class="font-medium text-[13px]">Referred to DSWD — Social Worker Team</div><div class="text-[11px] text-slateMuted">Oct 12, 4:02 PM</div></div><div class="text-[12px] text-slateMuted mt-1">Reason: needs welfare evaluation and family support assessment. Due: Oct 14.</div></div>
+                  <div class="timeline-item relative pl-9"><div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-white border-2 border-civicBlue flex items-center justify-center"><div class="w-2 h-2 rounded-full bg-civicBlue animate-pulse"></div></div><div class="flex justify-between"><div class="font-medium text-[13px]">Awaiting DSWD feedback</div><div class="text-[11px] text-slateMuted">Now</div></div><div class="text-[12px] text-slateMuted mt-1">Next step: DSWD field visit and case notes.</div></div>
+                </div>
+              </div>
+
+              <div class="card-soft p-5 bg-[#FFFEF8] border-[#F6DFA2]">
+                <div class="font-semibold text-[13px] flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4"></i> Internal Notes (staff only)</div>
+                <div class="mt-3 text-[12px] leading-[1.5] text-slateMuted p-3 rounded-[10px] bg-white border border-[#F6DFA2]">Resident requested not to disclose full name to other household. Please coordinate via barangay hall contact only. — M.Santos</div>
+              </div>
+            </div>
+
+            <!-- Right sticky panel -->
+            <div class="space-y-4 lg:sticky lg:top-[88px] h-fit">
+              <div class="card-soft p-5">
+                <div class="text-[11px] font-bold tracking-widest uppercase text-slateMuted">Case Summary</div>
+                <div class="mt-4 space-y-3 text-[13px]">
+                  <div class="flex justify-between"><span class="text-slateMuted">Tracking No.</span><span class="font-bold flex items-center gap-1.5">CER-2026-00125 <button class="w-5 h-5 rounded-full bg-cream border flex items-center justify-center"><i data-lucide="copy" class="w-3 h-3"></i></button></span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Current Status</span><span class="pill bg-[#FFF0E3] text-[#9C5A36] border border-peach">Referred</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Assigned Office</span><span class="font-medium">DSWD</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Barangay</span><span class="font-medium">San Vicente</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Priority</span><span class="pill bg-softYellow border">Normal</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Date Submitted</span><span class="font-medium">Oct 12, 2026</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">Last Updated</span><span class="font-medium">Oct 12, 4:02 PM</span></div>
+                </div>
+                <div class="mt-5 grid gap-2">
+                  <button onclick="openStatusModal()" class="h-11 rounded-[12px] bg-civicBlue text-white font-semibold text-[13px] flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Update Status</button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openReferralModal()" class="h-10 rounded-[12px] bg-white border border-borderLight font-semibold text-[13px] flex items-center justify-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Refer Case</button>
+                    <button class="h-10 rounded-[12px] bg-cream border border-borderLight font-semibold text-[13px]">Add Action</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button class="h-10 rounded-[12px] bg-white border border-borderLight font-semibold text-[13px] flex items-center justify-center gap-1"><i data-lucide="printer" class="w-4 h-4"></i> Print</button>
+                    <button class="h-10 rounded-[12px] bg-[#FFF0F0] border border-[#FFC9C9] text-[#8A1F1F] font-semibold text-[13px]">Mark Invalid</button>
+                  </div>
+                </div>
+                <div class="mt-4 p-3 rounded-[10px] bg-cream border text-[11px] leading-[1.4] text-slateMuted"><b class="text-slateDark">Privacy reminder:</b> Sensitive info is visible only to authorized personnel. All actions are logged.</div>
+              </div>
+
+              <div class="card-soft p-4">
+                <div class="font-semibold text-[13px] mb-3">Referral History</div>
+                <div class="space-y-2">
+                  <div class="p-2.5 rounded-[10px] bg-[#FFF8F0] border border-peach/60 flex justify-between items-center text-[12px]"><div><div class="font-medium">REF-2026-0041 → DSWD</div><div class="text-slateMuted text-[11px]">Sent Oct 12 • In Progress</div></div><span class="pill bg-white border text-[10px]">View</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referrals -->
+        <div id="staff-view-referrals" class="staff-view hidden">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-[20px] font-bold">Referral Management</h2>
+            <button onclick="openReferralModal()" class="h-9 px-4 rounded-[10px] bg-civicBlue text-white text-[13px] font-semibold">+ Create Referral</button>
+          </div>
+          <div class="card-soft p-0 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-[13px]">
+                <thead class="text-[11px] tracking-widest uppercase text-slateMuted bg-cream/60"><tr><th class="text-left font-semibold px-4 py-3">Referral ID</th><th class="text-left font-semibold px-4 py-3">Tracking No.</th><th class="text-left font-semibold px-4 py-3">Referred To</th><th class="text-left font-semibold px-4 py-3">Status</th><th class="text-left font-semibold px-4 py-3">Date Referred</th><th class="text-left font-semibold px-4 py-3">Last Update</th><th class="text-left font-semibold px-4 py-3">Action</th></tr></thead>
+                <tbody class="divide-y divide-borderLight/60">
+                  <tr><td class="px-4 py-3 font-medium">REF-2026-0041</td><td class="px-4 py-3">CER-00125</td><td class="px-4 py-3">DSWD</td><td class="px-4 py-3"><span class="pill bg-[#EAF6FB] text-civicBlue border">In Progress</span></td><td class="px-4 py-3">Oct 12, 2026</td><td class="px-4 py-3">Oct 12, 4:10 PM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                  <tr><td class="px-4 py-3 font-medium">REF-2026-0039</td><td class="px-4 py-3">CER-00120</td><td class="px-4 py-3">LGU</td><td class="px-4 py-3"><span class="pill bg-mint text-[#2A7A52] border">Completed</span></td><td class="px-4 py-3">Oct 11, 2026</td><td class="px-4 py-3">Oct 12, 9:00 AM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px] font-semibold">View</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-6 card-soft p-8 text-center">
+            <div class="w-12 h-12 rounded-full bg-cream border mx-auto flex items-center justify-center mb-3"><i data-lucide="inbox" class="w-6 h-6 text-slateMuted"></i></div>
+            <div class="font-semibold">No referred cases at the moment</div>
+            <div class="text-[13px] text-slateMuted mt-1">Cases that need assistance from another office will appear here.</div>
+          </div>
+        </div>
+
+        <!-- Analytics -->
+        <div id="staff-view-analytics" class="staff-view hidden">
+          <h2 class="text-[20px] font-bold mb-5">Analytics</h2>
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+            <div class="card-soft p-4"><div class="text-[11px] uppercase tracking-widest font-bold text-slateMuted">Total Reports</div><div class="text-[24px] font-bold mt-1">342</div><div class="text-[11px] text-emerald-600">+18% this month</div></div>
+            <div class="card-soft p-4"><div class="text-[11px] uppercase tracking-widest font-bold text-slateMuted">Avg Resolution Time</div><div class="text-[24px] font-bold mt-1">3.2 days</div><div class="text-[11px] text-slateMuted">Improved from 4.1 days</div></div>
+            <div class="card-soft p-4"><div class="text-[11px] uppercase tracking-widest font-bold text-slateMuted">Pending Referrals</div><div class="text-[24px] font-bold mt-1">7</div><div class="text-[11px] text-amber-600">2 overdue</div></div>
+            <div class="card-soft p-4"><div class="text-[11px] uppercase tracking-widest font-bold text-slateMuted">Most Reported Category</div><div class="text-[16px] font-bold mt-1">Public disturbance</div><div class="text-[11px] text-slateMuted">34% of reports</div></div>
+            <div class="card-soft p-4"><div class="text-[11px] uppercase tracking-widest font-bold text-slateMuted">Barangay with Most</div><div class="text-[16px] font-bold mt-1">San Vicente</div><div class="text-[11px] text-slateMuted">68 reports</div></div>
+            <div class="card-soft p-4 bg-civicBlue text-white"><div class="text-[11px] uppercase tracking-widest font-bold text-white/70">Resolved Rate</div><div class="text-[24px] font-bold mt-1">84%</div><div class="text-[11px] text-white/70">This month</div></div>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="card-soft p-5"><div class="font-semibold text-[13px] mb-4">Monthly Report Trend</div><canvas id="chart-trend" height="200"></canvas></div>
+            <div class="card-soft p-5"><div class="font-semibold text-[13px] mb-4">Status Distribution</div><canvas id="chart-status" height="200"></canvas></div>
+            <div class="card-soft p-5"><div class="font-semibold text-[13px] mb-4">Reports by Barangay</div><canvas id="chart-barangay" height="200"></canvas></div>
+            <div class="card-soft p-5"><div class="font-semibold text-[13px] mb-4">Referral Distribution by Office</div><canvas id="chart-referral" height="200"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Users -->
+        <div id="staff-view-users" class="staff-view hidden">
+          <div class="flex items-center justify-between mb-5"><h2 class="text-[20px] font-bold">User Management</h2><button class="h-9 px-4 rounded-[10px] bg-civicBlue text-white text-[13px] font-semibold">+ Add User</button></div>
+          <div class="card-soft p-0 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-[13px]">
+                <thead class="text-[11px] tracking-widest uppercase text-slateMuted bg-cream/60"><tr><th class="text-left font-semibold px-4 py-3">Name</th><th class="text-left font-semibold px-4 py-3">Role</th><th class="text-left font-semibold px-4 py-3">Barangay / Office</th><th class="text-left font-semibold px-4 py-3">Status</th><th class="text-left font-semibold px-4 py-3">Last Login</th><th class="text-left font-semibold px-4 py-3">Action</th></tr></thead>
+                <tbody class="divide-y divide-borderLight/60">
+                  <tr><td class="px-4 py-3 font-medium">Maria Santos</td><td class="px-4 py-3"><span class="pill bg-[#EAF6FB] text-civicBlue border">Barangay Desk Officer</span></td><td class="px-4 py-3">San Vicente</td><td class="px-4 py-3"><span class="pill bg-mint text-[#2A7A52] border">Active</span></td><td class="px-4 py-3 text-slateMuted">Oct 12, 3:10 PM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px]">Edit</button></td></tr>
+                  <tr><td class="px-4 py-3 font-medium">Juan Reyes</td><td class="px-4 py-3"><span class="pill bg-lavender text-[#5A4DB2] border">DSWD</span></td><td class="px-4 py-3">DSWD Office</td><td class="px-4 py-3"><span class="pill bg-mint text-[#2A7A52] border">Active</span></td><td class="px-4 py-3 text-slateMuted">Oct 12, 9:00 AM</td><td class="px-4 py-3"><button class="h-7 px-3 rounded-full bg-white border text-[11px]">Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Login Modal -->
+<div id="login-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-slateDark/40 backdrop-blur-sm" onclick="closeLogin()"></div>
+  <div class="relative min-h-screen flex items-center justify-center p-4">
+    <div class="card-soft w-full max-w-[400px] p-7 rounded-[24px]">
+      <div class="flex items-center justify-between mb-6"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-[10px] bg-civicBlue flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5 text-white"></i></div><div class="font-bold">Canaman eReport</div></div><button onclick="closeLogin()" class="w-8 h-8 rounded-full bg-cream border flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <h2 class="text-[22px] font-bold">Welcome back</h2>
+      <p class="text-[13px] text-slateMuted mt-1">Login to manage reports. Residents can also track without account.</p>
+      <div class="mt-6 space-y-3">
+        <div><label class="text-[13px] font-medium">Email / Username</label><input class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="you@canaman.gov.ph"></div>
+        <div><label class="text-[13px] font-medium">Password</label><input type="password" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="••••••••"></div>
+        <div class="flex items-center justify-between text-[12px]"><label class="flex items-center gap-1.5"><input type="checkbox" class="accent-civicBlue"> Remember me</label><a class="text-civicBlue font-semibold">Forgot Password?</a></div>
+        <button onclick="closeLogin(); navigate('resident')" class="w-full h-[44px] rounded-[12px] bg-civicBlue text-white font-semibold text-[14px]">Login</button>
+        <button onclick="closeLogin(); navigate('staff')" class="w-full h-[44px] rounded-[12px] bg-slateDark text-white font-semibold text-[14px] flex items-center justify-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Demo Staff Login</button>
+        <div class="text-center text-[12px] text-slateMuted pt-2">Resident? <button type="button" onclick="closeLogin(); openSignup()" class="font-semibold text-civicBlue hover:underline">Create an account</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Account Modal -->
+<div id="signup-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-slateDark/40 backdrop-blur-sm" onclick="closeSignup()"></div>
+  <div class="relative min-h-screen flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card-soft w-full max-w-[440px] p-7 rounded-[24px] my-6">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-[10px] bg-civicBlue flex items-center justify-center"><i data-lucide="user-plus" class="w-5 h-5 text-white"></i></div>
+          <div class="font-bold">Canaman eReport</div>
+        </div>
+        <button type="button" onclick="closeSignup()" class="w-8 h-8 rounded-full bg-cream border flex items-center justify-center" aria-label="Close create account"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <h2 class="text-[22px] font-bold">Create your account</h2>
+      <p class="text-[13px] text-slateMuted mt-1">Register as a resident to access your report dashboard.</p>
+      <form id="signup-form" class="mt-6 space-y-3" onsubmit="registerResident(event)">
+        <div>
+          <label for="signup-name" class="text-[13px] font-medium">Full Name</label>
+          <input id="signup-name" name="name" type="text" autocomplete="name" required minlength="2" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Enter your full name">
+        </div>
+        <div>
+          <label for="signup-phone" class="text-[13px] font-medium">Mobile Number</label>
+          <input id="signup-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+() -]{10,20}" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="09XX XXX XXXX">
+        </div>
+        <div>
+          <label for="signup-email" class="text-[13px] font-medium">Email Address</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="you@example.com">
+        </div>
+        <div>
+          <label for="signup-password" class="text-[13px] font-medium">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="At least 8 characters">
+        </div>
+        <div>
+          <label for="signup-confirm-password" class="text-[13px] font-medium">Confirm Password</label>
+          <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Re-enter your password">
+        </div>
+        <label class="flex gap-2.5 items-start text-[12px] leading-[1.5] text-slateMuted pt-1">
+          <input id="signup-consent" type="checkbox" required class="mt-0.5 accent-civicBlue">
+          <span>I confirm that the information I provided is accurate and agree to the use of my information for account and report management.</span>
+        </label>
+        <div id="signup-error" class="hidden rounded-[10px] bg-[#FFF0F0] border border-[#FFC9C9] text-[#8A1F1F] px-3 py-2 text-[12px]" role="alert"></div>
+        <button type="submit" class="w-full h-[44px] rounded-[12px] bg-civicBlue text-white font-semibold text-[14px] hover:bg-civicDark transition">Create Account</button>
+        <div class="text-center text-[12px] text-slateMuted pt-1">Already have an account? <button type="button" onclick="closeSignup(); openLogin()" class="font-semibold text-civicBlue hover:underline">Login</button></div>
+      </form>
+      <p class="mt-4 text-[10px] leading-[1.5] text-slateMuted">Prototype notice: account details are stored only in this browser for demonstration. Connect a secure backend before using real personal information.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Status Modal -->
+<div id="status-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-slateDark/40 backdrop-blur-sm" onclick="closeStatusModal()"></div>
+  <div class="relative min-h-screen flex items-center justify-center p-4">
+    <div class="card-soft w-full max-w-[480px] p-6 rounded-[20px]">
+      <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[16px]">Update Status</h3><button onclick="closeStatusModal()" class="w-8 h-8 rounded-full bg-cream border flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="space-y-4">
+        <div><label class="text-[13px] font-medium">New Status</label><select id="new-status" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"><option>Pending Verification</option><option>Verified</option><option>Ongoing</option><option>Referred</option><option>Resolved</option><option>Invalid / Rejected</option></select></div>
+        <div><label class="text-[13px] font-medium">Action Taken / Remarks</label><textarea rows="3" class="mt-1.5 w-full px-3.5 py-3 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Describe what was done..."></textarea></div>
+        <div class="p-3 rounded-[12px] bg-softYellow/40 border border-[#F6DFA2] text-[11px] leading-[1.5]"><b>Note:</b> This action will be recorded in the audit log and visible to authorized roles. Resident will see only appropriate public update.</div>
+        <div class="flex gap-2 justify-end"><button onclick="closeStatusModal()" class="h-10 px-4 rounded-[10px] bg-white border text-[13px] font-semibold">Cancel</button><button onclick="confirmStatus()" class="h-10 px-5 rounded-[10px] bg-civicBlue text-white text-[13px] font-semibold">Update Status</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Referral Modal -->
+<div id="referral-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-slateDark/40 backdrop-blur-sm" onclick="closeReferralModal()"></div>
+  <div class="relative min-h-screen flex items-center justify-center p-4">
+    <div class="card-soft w-full max-w-[520px] p-6 rounded-[20px]">
+      <div class="flex items-center justify-between mb-5"><h3 class="font-bold text-[16px]">Refer Case</h3><button onclick="closeReferralModal()" class="w-8 h-8 rounded-full bg-cream border flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-[13px] font-medium">Refer to Office</label><select class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"><option>DSWD / Social Worker</option><option>LGU Office</option><option>Law Enforcement</option><option>Barangay Captain</option></select></div>
+          <div><label class="text-[13px] font-medium">Priority</label><select class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+        </div>
+        <div><label class="text-[13px] font-medium">Reason for Referral</label><input class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="e.g., Needs welfare evaluation"></div>
+        <div><label class="text-[13px] font-medium">Due Date (optional)</label><input type="date" class="mt-1.5 w-full h-[44px] px-3.5 rounded-[12px] border border-borderLight bg-white text-[14px]"></div>
+        <div><label class="text-[13px] font-medium">Message / Notes</label><textarea rows="3" class="mt-1.5 w-full px-3.5 py-3 rounded-[12px] border border-borderLight bg-white text-[14px]" placeholder="Include summary and specific request..."></textarea><div class="text-[11px] text-slateMuted mt-1">Select the office that should handle or assist with this case.</div></div>
+        <div class="flex gap-2 justify-end"><button onclick="closeReferralModal()" class="h-10 px-4 rounded-[10px] bg-white border text-[13px] font-semibold">Cancel</button><button onclick="confirmReferral()" class="h-10 px-5 rounded-[10px] bg-civicBlue text-white text-[13px] font-semibold">Send Referral</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] hidden">
+  <div class="bg-slateDark text-white text-[13px] font-medium px-4 py-2.5 rounded-full shadow-soft-lg flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-mint"></i><span id="toast-msg">Copied!</span></div>
+</div>
+
+<script>
+  lucide.createIcons();
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  // Mobile menu
+  document.getElementById('mobile-menu-btn')?.addEventListener('click', ()=> {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+  document.getElementById('staff-mobile-menu')?.addEventListener('click', ()=> {
+    document.querySelector('#staff-layout aside').classList.toggle('hidden');
+    document.querySelector('#staff-layout aside').classList.toggle('flex');
+  });
+
+  function navigate(view){
+    // hide mobile menu
+    document.getElementById('mobile-menu')?.classList.add('hidden');
+    // handle staff vs public
+    if(view === 'staff'){
+      document.getElementById('public-layout').classList.add('hidden');
+      document.getElementById('staff-layout').classList.remove('hidden');
+      staffNav('dashboard');
+      window.scrollTo(0,0);
+      return;
+    }
+    if(view === 'resident'){
+      document.getElementById('public-layout').classList.remove('hidden');
+      document.getElementById('staff-layout').classList.add('hidden');
+      document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+      document.getElementById('view-resident').classList.remove('hidden');
+      window.scrollTo(0,0);
+      lucide.createIcons();
+      return;
+    }
+    // public views
+    document.getElementById('public-layout').classList.remove('hidden');
+    document.getElementById('staff-layout').classList.add('hidden');
+    document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+    const map = {
+      'home':'view-home',
+      'submit':'view-submit',
+      'track':'view-track',
+      'howitworks':'view-home',
+      'resident':'view-resident'
+    };
+    const id = map[view] || 'view-home';
+    document.getElementById(id).classList.remove('hidden');
+    if(view==='howitworks'){
+      setTimeout(()=>document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth'}),100);
+    } else {
+      window.scrollTo(0,0);
+    }
+    document.querySelectorAll('.nav-link').forEach(el=>{
+      el.classList.toggle('text-civicBlue', el.dataset.nav===view);
+      el.classList.toggle('font-semibold', el.dataset.nav===view);
+    });
+    lucide.createIcons();
+  }
+
+  function staffNav(view){
+    document.querySelectorAll('.staff-view').forEach(v=>v.classList.add('hidden'));
+    document.getElementById('staff-view-'+view).classList.remove('hidden');
+    document.querySelectorAll('.staff-link').forEach(el=>{
+      const isActive = el.dataset.staff===view;
+      el.classList.toggle('bg-[#EEF6FB]', isActive);
+      el.classList.toggle('text-civicBlue', isActive);
+      el.classList.toggle('font-semibold', isActive);
+    });
+    lucide.createIcons();
+    if(view==='analytics'){ setTimeout(initCharts,100); }
+    if(view==='dashboard'){ setTimeout(initCharts,100); }
+  }
+
+  // Form steps
+  function updateStepper(){
+    for(let i=1;i<=4;i++){
+      const dot = document.getElementById('step-dot-'+i);
+      const label = document.getElementById('step-label-'+i);
+      if(i<currentStep){
+        dot.className = 'w-8 h-8 rounded-full bg-mint border border-mint flex items-center justify-center text-[13px] font-bold';
+        dot.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i>';
+        if(label) label.classList.remove('text-slateMuted');
+      } else if(i===currentStep){
+        dot.className = 'w-8 h-8 rounded-full bg-civicBlue text-white flex items-center justify-center text-[13px] font-bold';
+        dot.textContent = i;
+        if(label) label.classList.remove('text-slateMuted');
+      } else {
+        dot.className = 'w-8 h-8 rounded-full bg-white border border-borderLight text-slateMuted flex items-center justify-center text-[13px] font-bold';
+        dot.textContent = i;
+        if(label) label.classList.add('text-slateMuted');
+      }
+    }
+    lucide.createIcons();
+    document.querySelectorAll('.form-step').forEach((el, idx)=>{
+      el.classList.toggle('hidden', idx+1!==currentStep);
+    });
+    document.getElementById('prev-btn').classList.toggle('hidden', currentStep===1);
+    document.getElementById('next-btn').classList.toggle('hidden', currentStep===4);
+    document.getElementById('submit-btn').classList.toggle('hidden', currentStep!==4);
+    document.getElementById('submit-btn').classList.toggle('flex', currentStep===4);
+    if(currentStep===4) buildReview();
+  }
+
+  function nextStep(){
+    // simple validation
+    if(currentStep===1){
+      const name = document.getElementById('f-name').value.trim();
+      const contact = document.getElementById('f-contact').value.trim();
+      if(!name || !contact){ showToast('Please fill name and contact'); return; }
+    }
+    if(currentStep===2){
+      const desc = document.getElementById('f-desc').value.trim();
+      if(!desc){ showToast('Please describe the incident'); return; }
+    }
+    if(currentStep<4){ currentStep++; updateStepper(); }
+  }
+  function prevStep(){ if(currentStep>1){ currentStep--; updateStepper(); } }
+
+  function buildReview(){
+    const data = {
+      name: document.getElementById('f-name').value || '—',
+      contact: document.getElementById('f-contact').value || '—',
+      email: document.getElementById('f-email').value || '—',
+      barangay: document.getElementById('f-barangay').value,
+      address: document.getElementById('f-address').value || '—',
+      type: document.getElementById('f-type').value,
+      datetime: document.getElementById('f-datetime').value || '—',
+      location: document.getElementById('f-location').value || '—',
+      desc: document.getElementById('f-desc').value || '—',
+      persons: document.getElementById('f-persons').value || '—',
+      urgent: document.getElementById('f-urgent').checked ? 'Yes' : 'No'
+    };
+    document.getElementById('review-card').innerHTML = `
+      <div class="font-semibold text-[13px] uppercase tracking-wide text-slateMuted">Reporter</div>
+      <div class="grid grid-cols-2 gap-2"><span class="text-slateMuted">Name</span><span class="font-medium">${data.name}</span><span class="text-slateMuted">Contact</span><span class="font-medium">${data.contact}</span><span class="text-slateMuted">Barangay</span><span class="font-medium">${data.barangay}</span><span class="text-slateMuted">Address</span><span class="font-medium">${data.address}</span></div>
+      <div class="h-px bg-borderLight my-3"></div>
+      <div class="font-semibold text-[13px] uppercase tracking-wide text-slateMuted">Incident</div>
+      <div class="grid grid-cols-2 gap-2"><span class="text-slateMuted">Type</span><span class="font-medium">${data.type}</span><span class="text-slateMuted">When</span><span class="font-medium">${data.datetime}</span><span class="text-slateMuted">Where</span><span class="font-medium">${data.location}</span><span class="text-slateMuted">Urgent</span><span class="font-medium">${data.urgent}</span></div>
+      <div class="mt-2"><span class="text-slateMuted">Description</span><div class="mt-1 p-3 rounded-[10px] bg-white border border-borderLight">${data.desc}</div></div>
+    `;
+  }
+
+  // file handling
+  const fileList = [];
+  document.getElementById('file-input')?.addEventListener('change', e=>{
+    for(const f of e.target.files){ fileList.push(f); }
+    renderFiles();
+  });
+  const dz = document.getElementById('dropzone');
+  if(dz){
+    dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('border-civicBlue/60','bg-[#F8FBFD]'); });
+    dz.addEventListener('dragleave', ()=> dz.classList.remove('border-civicBlue/60','bg-[#F8FBFD]'));
+    dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('border-civicBlue/60','bg-[#F8FBFD]'); for(const f of e.dataTransfer.files){ fileList.push(f); } renderFiles(); });
+    dz.addEventListener('click', ()=> document.getElementById('file-input').click());
+  }
+  function renderFiles(){
+    const container = document.getElementById('file-list');
+    container.innerHTML = fileList.map((f,i)=>`
+      <div class="flex items-center justify-between p-3 rounded-[12px] bg-white border border-borderLight">
+        <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-[8px] bg-cream border flex items-center justify-center"><i data-lucide="file" class="w-4 h-4"></i></div><div><div class="font-medium text-[13px]">${f.name}</div><div class="text-[11px] text-slateMuted">${(f.size/1024/1024).toFixed(2)} MB</div></div></div>
+        <button onclick="removeFile(${i})" class="w-7 h-7 rounded-full bg-cream border flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+  function removeFile(i){ fileList.splice(i,1); renderFiles(); }
+
+  function submitReport(){
+    if(!document.getElementById('confirm-check').checked){ showToast('Please confirm accuracy'); return; }
+    const tracking = 'CER-2026-' + String(Math.floor(Math.random()*900+100)).padStart(6,'0');
+    document.getElementById('success-tracking').textContent = tracking;
+    document.getElementById('track-input').value = tracking;
+    document.getElementById('form-step-4').classList.add('hidden');
+    document.getElementById('prev-btn').classList.add('hidden');
+    document.getElementById('submit-btn').classList.add('hidden');
+    document.querySelector('.card-soft.p-4.lg\\:p-5.mb-6').classList.add('hidden');
+    document.querySelector('#view-submit .card-soft.p-6').classList.add('hidden');
+    document.getElementById('submit-success').classList.remove('hidden');
+    lucide.createIcons();
+    window.scrollTo(0,0);
+  }
+  function resetForm(){
+    currentStep=1; fileList.length=0;
+    document.getElementById('file-list').innerHTML='';
+    document.getElementById('submit-success').classList.add('hidden');
+    document.querySelector('.card-soft.p-4.lg\\:p-5.mb-6').classList.remove('hidden');
+    document.querySelector('#view-submit .card-soft.p-6').classList.remove('hidden');
+    document.querySelectorAll('#view-submit input, #view-submit textarea').forEach(el=>{ if(el.type!=='checkbox') el.value=''; else el.checked=false; });
+    updateStepper();
+  }
+  function copyTracking(){
+    const t = document.getElementById('success-tracking').textContent;
+    navigator.clipboard.writeText(t); showToast('Tracking number copied: '+t);
+  }
+
+  function doTrack(){
+    const val = document.getElementById('track-input').value.trim();
+    if(!val){ showToast('Enter tracking number'); return; }
+    document.getElementById('track-no').textContent = val;
+    document.getElementById('track-result').classList.remove('hidden');
+    lucide.createIcons();
+    document.getElementById('track-result').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // Modals
+  function openLogin(){ document.getElementById('login-modal').classList.remove('hidden'); lucide.createIcons(); }
+  function closeLogin(){ document.getElementById('login-modal').classList.add('hidden'); }
+  function openSignup(){
+    document.getElementById('signup-modal').classList.remove('hidden');
+    document.getElementById('signup-error').classList.add('hidden');
+    lucide.createIcons();
+  }
+  function closeSignup(){ document.getElementById('signup-modal').classList.add('hidden'); }
+
+  function registerResident(event){
+    event.preventDefault();
+    const form = document.getElementById('signup-form');
+    const errorBox = document.getElementById('signup-error');
+    const name = document.getElementById('signup-name').value.trim();
+    const phone = document.getElementById('signup-phone').value.trim();
+    const email = document.getElementById('signup-email').value.trim().toLowerCase();
+    const password = document.getElementById('signup-password').value;
+    const confirmPassword = document.getElementById('signup-confirm-password').value;
+    const consent = document.getElementById('signup-consent').checked;
+    const showSignupError = (message) => {
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+    };
+
+    if(password.length < 8){ showSignupError('Password must contain at least 8 characters.'); return; }
+    if(password !== confirmPassword){ showSignupError('The passwords do not match. Please try again.'); return; }
+    if(!consent){ showSignupError('Please confirm the consent statement before creating an account.'); return; }
+
+    let accounts = [];
+    try { accounts = JSON.parse(localStorage.getItem('canamanEreportAccounts') || '[]'); }
+    catch(error){ showSignupError('Unable to read saved demo accounts in this browser.'); return; }
+
+    if(accounts.some(account => account.email === email)){
+      showSignupError('An account with this email address already exists. Please log in instead.');
+      return;
+    }
+
+    // Demo-only storage. Do not store real passwords in localStorage in a production system.
+    accounts.push({ name, phone, email, password, createdAt: new Date().toISOString(), role: 'resident' });
+    try { localStorage.setItem('canamanEreportAccounts', JSON.stringify(accounts)); }
+    catch(error){ showSignupError('Account could not be saved. Please check your browser storage settings.'); return; }
+
+    form.reset();
+    closeSignup();
+    openLogin();
+    showToast('Account created. You can now log in.');
+  }
+  function openStatusModal(){ document.getElementById('status-modal').classList.remove('hidden'); lucide.createIcons(); }
+  function closeStatusModal(){ document.getElementById('status-modal').classList.add('hidden'); }
+  function confirmStatus(){ closeStatusModal(); showToast('Status updated and logged'); }
+  function openReferralModal(){ document.getElementById('referral-modal').classList.remove('hidden'); lucide.createIcons(); }
+  function closeReferralModal(){ document.getElementById('referral-modal').classList.add('hidden'); }
+  function confirmReferral(){ closeReferralModal(); showToast('Referral sent to DSWD'); }
+
+  function showToast(msg){
+    document.getElementById('toast-msg').textContent = msg;
+    const t = document.getElementById('toast');
+    t.classList.remove('hidden');
+    setTimeout(()=>t.classList.add('hidden'), 3000);
+    lucide.createIcons();
+  }
+
+  // Charts
+  let chartsInited = false;
+  function initCharts(){
+    if(typeof Chart==='undefined') return;
+    const cat = document.getElementById('chart-categories');
+    if(cat && !cat.dataset.done){
+      new Chart(cat, {
+        type:'doughnut',
+        data:{ labels:['Complaint','Dispute','Welfare','Disturbance','Property','Other'], datasets:[{ data:[18,12,22,15,8,5], backgroundColor:['#A7D8F0','#DCD7FF','#BFE8D5','#FFE9A8','#FFD8C2','#E5E7EB'], borderWidth:0 }]},
+        options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:11 } } } }, cutout:'62%' }
+      });
+      cat.dataset.done='1';
+    }
+    const trend = document.getElementById('chart-trend');
+    if(trend && !trend.dataset.done){
+      new Chart(trend, {
+        type:'line',
+        data:{ labels:['May','Jun','Jul','Aug','Sep','Oct'], datasets:[{ label:'Reports', data:[22,28,35,42,38,52], borderColor:'#2F80A8', backgroundColor:'rgba(167,216,240,0.25)', fill:true, tension:0.4, pointRadius:3 }]},
+        options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#F3F4F6' } }, x:{ grid:{ display:false } } } }
+      });
+      trend.dataset.done='1';
+    }
+    const status = document.getElementById('chart-status');
+    if(status && !status.dataset.done){
+      new Chart(status, {
+        type:'bar',
+        data:{ labels:['Pending','Verified','Ongoing','Referred','Resolved'], datasets:[{ data:[9,12,22,7,31], backgroundColor:['#A7D8F0','#BFE8D5','#FFE9A8','#FFD8C2','#C7ECD8'], borderRadius:8 }]},
+        options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#F3F4F6' } }, x:{ grid:{ display:false } } } }
+      });
+      status.dataset.done='1';
+    }
+    const barangay = document.getElementById('chart-barangay');
+    if(barangay && !barangay.dataset.done){
+      new Chart(barangay, {
+        type:'bar',
+        data:{ labels:['San Vicente','Baras','Pangpang','San Agustin','Sua','Tibgao'], datasets:[{ data:[18,12,8,6,4,3], backgroundColor:'#2F80A8', borderRadius:8 }]},
+        options:{ indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, grid:{ color:'#F3F4F6' } }, y:{ grid:{ display:false } } } }
+      });
+      barangay.dataset.done='1';
+    }
+    const referral = document.getElementById('chart-referral');
+    if(referral && !referral.dataset.done){
+      new Chart(referral, {
+        type:'pie',
+        data:{ labels:['DSWD','LGU','Police','Barangay Captain'], datasets:[{ data:[45,30,15,10], backgroundColor:['#DCD7FF','#BFE8D5','#FFD8C2','#FFE9A8'], borderWidth:0 }]},
+        options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:11 } } } } }
+      });
+      referral.dataset.done='1';
+    }
+  }
+
+  // init
+  updateStepper();
+  setTimeout(initCharts, 500);
+</script>
+</body>
+</html>
